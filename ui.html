@@ -1,0 +1,14 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
+<style>
+body{margin:0;height:52px;display:flex;gap:6px;align-items:center;padding:0 10px;background:#f48fb8;font:14px "Segoe UI",sans-serif;color:#3b0a22}
+button,input{border:2px solid #3b0a22;border-radius:8px;background:#fff;color:#3b0a22;height:32px;font:inherit}
+button{width:36px;cursor:pointer}
+input{flex:1;padding:0 10px;direction:ltr}
+b{white-space:nowrap}
+</style>
+<button onclick="send('back')" title="رجوع">→</button>
+<button onclick="send('fwd')" title="تقدم">←</button>
+<button onclick="send('reload')" title="تحديث">⟳</button>
+<input id="url" placeholder="اكتب عنواناً أو ابحث" onkeydown="if(event.key==='Enter')send('go:'+this.value)">
+<b>محجوب: <span id="n">0</span></b>
+<script>const send=m=>window.ipc.postMessage(m)</script>
