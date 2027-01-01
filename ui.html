@@ -1,14 +1,33 @@
 <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
 <style>
-body{margin:0;height:52px;display:flex;gap:6px;align-items:center;padding:0 10px;background:#f48fb8;font:14px "Segoe UI",sans-serif;color:#3b0a22}
-button,input{border:2px solid #3b0a22;border-radius:8px;background:#fff;color:#3b0a22;height:32px;font:inherit}
-button{width:36px;cursor:pointer}
-input{flex:1;padding:0 10px;direction:ltr}
-b{white-space:nowrap}
+body{margin:0;height:92px;overflow:hidden;background:#2a0a1b;font:13px "Segoe UI",sans-serif;color:#ffe3ef;user-select:none}
+#tabs,#bar{display:flex;gap:6px;align-items:center;padding:0 10px}
+#tabs{height:40px}#bar{height:52px;background:#4a1231}
+.t{display:flex;gap:8px;align-items:center;max-width:200px;min-width:0;padding:6px 12px;border-radius:10px;background:#3a0f27;cursor:pointer}
+.t span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.on{background:#ff6fae;color:#2a0a1b}
+button{border:0;border-radius:50%;width:32px;height:32px;background:none;color:inherit;font-size:16px;cursor:pointer}
+button:hover{background:#ff6fae55}
+input{flex:1;height:34px;border:2px solid transparent;border-radius:17px;padding:0 16px;background:#2a0a1b;color:#fff;direction:ltr;outline:0}
+input:focus{border-color:#ff6fae}
 </style>
-<button onclick="send('back')" title="رجوع">→</button>
-<button onclick="send('fwd')" title="تقدم">←</button>
-<button onclick="send('reload')" title="تحديث">⟳</button>
-<input id="url" placeholder="اكتب عنواناً أو ابحث" onkeydown="if(event.key==='Enter')send('go:'+this.value)">
-<b>محجوب: <span id="n">0</span></b>
-<script>const send=m=>window.ipc.postMessage(m)</script>
+<div id="tabs"></div>
+<div id="bar">
+<button onclick="send('back')">→</button><button onclick="send('fwd')">←</button>
+<button onclick="send('reload')">⟳</button><button onclick="send('home')">⌂</button>
+<input id="url" placeholder="ابحث أو اكتب عنواناً" onkeydown="if(event.key==='Enter')send('go:'+this.value)">
+<span>🛡 <b id="n">0</b></span>
+</div>
+<script>
+const send=m=>window.ipc.postMessage(m);
+function el(tag,text,click){const e=document.createElement(tag);e.textContent=text;e.onclick=click;return e}
+function render(list,active,address){
+  tabs.replaceChildren(...list.map(([id,title])=>{
+    const t=el('div','',()=>send('sel:'+id));t.className='t'+(id===active?' on':'');
+    t.append(el('span',title),el('span','✕',e=>{e.stopPropagation();send('close:'+id)}));
+    return t;
+  }),el('button','+',()=>send('new')));
+  if(document.activeElement!==url)url.value=address;
+}
+send('ready');
+</script>

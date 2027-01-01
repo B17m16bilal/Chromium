@@ -1,6 +1,6 @@
 use crate::blocker::should_block;
 use adblock::Engine;
-use std::{cell::RefCell, rc::Rc};
+use std::{cell::{Cell, RefCell}, rc::Rc};
 use webview2_com::{Microsoft::Web::WebView2::Win32::*, WebResourceRequestedEventHandler, take_pwstr};
 use windows_core::{HSTRING, PWSTR};
 use wry::{WebView, WebViewExtWindows};
@@ -23,13 +23,13 @@ fn kind(c: COREWEBVIEW2_WEB_RESOURCE_CONTEXT) -> &'static str {
 
 pub fn attach(
     view: &WebView,
-    engine: Engine,
+    engine: Rc<Engine>,
     page: Rc<RefCell<String>>,
     toolbar: Rc<WebView>,
+    count: Rc<Cell<u64>>,
 ) -> windows_core::Result<()> {
     let core = view.webview();
     let env = view.environment();
-    let mut count = 0u64;
     let handler = WebResourceRequestedEventHandler::create(Box::new(move |_, args| unsafe {
         let Some(args) = args else { return Ok(()) };
         let mut raw = PWSTR::null();
@@ -38,14 +38,13 @@ pub fn attach(
         let mut context = COREWEBVIEW2_WEB_RESOURCE_CONTEXT::default();
         args.ResourceContext(&mut context)?;
         let source = page.borrow().clone();
-        // الصفحة الرئيسية نفسها لا تُحجب
         if url == source || !should_block(&engine, &url, &source, kind(context)) {
             return Ok(());
         }
         let response = env.CreateWebResourceResponse(None, 403, &HSTRING::from("Blocked"), &HSTRING::new())?;
         args.SetResponse(&response)?;
-        count += 1;
-        let _ = toolbar.evaluate_script(&format!("n.textContent={count}"));
+        count.set(count.get() + 1);
+        let _ = toolbar.evaluate_script(&format!("n.textContent={}", count.get()));
         Ok(())
     }));
     unsafe {
