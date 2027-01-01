@@ -19,3 +19,7 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 strip = true
+
+[[bin]]
+name = "pink-browser"
+path = "main.rs"
