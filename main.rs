@@ -82,7 +82,7 @@ fn new_tab(window: &Window, shared: &Shared, id: u32, url: &str) -> Result<Tab, 
     let top = page.clone();
     let (p1, p2, p3) = (shared.proxy.clone(), shared.proxy.clone(), shared.proxy.clone());
     let view = WebViewBuilder::new()
-        .with_custom_protocol("pink", |_, request| home(request.uri().path()))
+        .with_custom_protocol("pink".to_string(), |_, request| home(request.uri().path()))
         .with_bounds(area(window, BAR, None))
         .with_navigation_handler(move |url| {
             *top.borrow_mut() = url;
