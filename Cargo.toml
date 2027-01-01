@@ -1,0 +1,21 @@
+[package]
+name = "pink-browser"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+wry = "0.58"
+tao = "0.38"
+adblock = "0.12"
+ureq = "3"
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
